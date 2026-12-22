@@ -40,10 +40,6 @@ _Avoid_: Số dư
 Số tiền người dùng đặt ra để dành được trong mỗi tháng, giữ nguyên qua các tháng cho đến khi được đổi. Tháng đã qua giữ mục tiêu của chính nó.
 _Avoid_: Ngân sách, hạn mức, quỹ
 
-**Hạn mức chi**:
-Số tiền tối đa định chi cho một nhóm chi tiêu trong một tháng. Khác với mục tiêu tiết kiệm, vốn tính trên cả tháng.
-_Avoid_: Ngân sách, mục tiêu
-
 **Nhận định**:
 Kết luận về một tháng: đang lệch mục tiêu tiết kiệm bao nhiêu và chủ yếu do đâu. Không bao gồm lời khuyên phải làm gì.
 _Avoid_: Đánh giá, báo cáo, lời khuyên
