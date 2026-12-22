@@ -12,6 +12,18 @@ _Avoid_: Giao dịch
 Một lần người dùng nhận tiền từ bên ngoài. Chuyển tiền giữa các tài khoản của chính người dùng không phải là khoản thu.
 _Avoid_: Giao dịch, nạp tiền
 
+**Nhóm chi tiêu**:
+Loại mục đích mà người dùng xếp khoản chi vào, ví dụ Ăn uống hay Đi lại. Mỗi khoản chi thuộc đúng một nhóm; các nhóm ngang hàng, không có nhóm con. Khoản thu không có nhóm.
+_Avoid_: Danh mục, hạng mục, thẻ
+
+**Ngừng dùng**:
+Trạng thái của nhóm chi tiêu không còn nhận khoản chi mới nhưng vẫn giữ các khoản chi cũ và vẫn được so sánh. Có thể dùng lại.
+_Avoid_: Xóa, lưu trữ, ẩn
+
+**Gộp nhóm**:
+Chuyển vĩnh viễn mọi khoản chi của một nhóm chi tiêu, kể cả ở các tháng cũ, sang một nhóm khác; nhóm nguồn không còn tồn tại.
+_Avoid_: Nhập nhóm
+
 **Tiết kiệm thực tế**:
 Tổng khoản thu trừ tổng khoản chi trong một tháng.
 _Avoid_: Số dư
