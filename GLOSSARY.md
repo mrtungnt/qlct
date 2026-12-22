@@ -40,6 +40,14 @@ _Avoid_: Số dư
 Số tiền người dùng đặt ra để dành được trong mỗi tháng, giữ nguyên qua các tháng cho đến khi được đổi. Tháng đã qua giữ mục tiêu của chính nó.
 _Avoid_: Ngân sách, hạn mức, quỹ
 
+**Mức thường**:
+Mức thu, hoặc mức chi của một nhóm chi tiêu, trong một tháng bình thường của người dùng, suy ra từ các tháng gần trước đó.
+_Avoid_: Trung bình, tháng trước, định mức
+
+**Dự kiến**:
+Con số cuối tháng ước tính cho tháng đang diễn ra, từ số đã ghi đến nay và mức thường. Tháng đã kết thúc không có dự kiến.
+_Avoid_: Dự báo, kế hoạch
+
 **Nhận định**:
-Kết luận về một tháng: đang lệch mục tiêu tiết kiệm bao nhiêu và chủ yếu do đâu. Không bao gồm lời khuyên phải làm gì.
+Kết luận về một tháng: đang lệch mục tiêu tiết kiệm bao nhiêu và chủ yếu do đâu so với mức thường. Tháng đang diễn ra được nhận định theo dự kiến. Không bao gồm lời khuyên phải làm gì.
 _Avoid_: Đánh giá, báo cáo, lời khuyên
