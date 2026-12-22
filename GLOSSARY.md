@@ -12,6 +12,10 @@ _Avoid_: Giao dịch
 Một lần người dùng nhận tiền từ bên ngoài. Chuyển tiền giữa các tài khoản của chính người dùng không phải là khoản thu.
 _Avoid_: Giao dịch, nạp tiền
 
+**Chờ gửi**:
+Trạng thái của khoản chi hoặc khoản thu đã được ghi trên một thiết bị nhưng chưa có mặt trên các thiết bị khác, nên chưa được tính vào so sánh và nhận định.
+_Avoid_: Nháp, chưa lưu, chưa đồng bộ
+
 **Tháng**:
 Tháng dương lịch, từ mùng 1 đến ngày cuối tháng, không phụ thuộc ngày nhận lương.
 _Avoid_: Kỳ, chu kỳ lương
