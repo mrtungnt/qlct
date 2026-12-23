@@ -26,6 +26,7 @@ pre{font-size:12px;overflow:auto;background:#f6f6f6;padding:8px}
 </style>
 </head>
 <body>
+<div id="installBox" hidden><button id="install" hidden>Cài ứng dụng</button><p id="installMsg"></p></div>
 <input id="amount" aria-label="Số tiền" placeholder="0" autocomplete="off">
 <div id="pad" hidden></div>
 <button id="save">Lưu</button>
@@ -120,6 +121,18 @@ $('copy').onclick = async () => {
   catch { $('copy').textContent = 'Không chép được, hãy chọn chữ bên dưới'; }
 };
 $('clear').onclick = () => { if (confirm('Xóa mọi kết quả đo?')) { localStorage.removeItem(KEY); render(); } };
+
+// Chỉ hiện khi chạy trong tab, nên không ảnh hưởng màn hình được đo.
+let prompt;
+$('installBox').hidden = standalone;
+$('installMsg').textContent = 'Đang chạy trong tab trình duyệt, chưa phải từ biểu tượng.';
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); prompt = e; $('install').hidden = false; });
+$('install').onclick = async () => {
+  prompt.prompt(); const { outcome } = await prompt.userChoice;
+  $('install').hidden = true;
+  $('installMsg').textContent = outcome === 'accepted' ? 'Đang cài. Chờ biểu tượng hiện ra rồi mở từ đó.' : 'Chưa cài. Tải lại trang để thử lại.';
+};
+addEventListener('appinstalled', () => { $('installMsg').textContent = 'Đã cài. Đóng tab này và mở từ biểu tượng "Đo 5 giây".'; });
 
 begin('mở mới', 0);
 document.addEventListener('visibilitychange', () => {
