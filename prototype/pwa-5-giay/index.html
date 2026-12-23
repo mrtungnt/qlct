@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<!-- PROTOTYPE, BỎ ĐI SAU KHI ĐO. Trả lời issue #14: ghi một khoản chi bằng PWA trên máy thật mất bao lâu? -->
+<title>Đo 5 giây (prototype)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:480px;padding:calc(env(safe-area-inset-top) + 12px) 16px 40px;font:16px system-ui,sans-serif;color:#111;background:#fff;touch-action:manipulation}
+body.saved{background:#8be28b}
+#amount{width:100%;height:72px;font-size:40px;text-align:right;border:2px solid #888;border-radius:10px;padding:0 12px;background:#fff;color:#111}
+button{font:inherit;min-height:48px;border:1px solid #888;border-radius:10px;background:#f1f1f1;color:#111;padding:0 12px}
+#save{width:100%;min-height:64px;margin:12px 0;font-size:24px;background:#125dbf;color:#fff;border:0}
+#pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+#pad button{min-height:60px;font-size:26px;user-select:none;-webkit-user-select:none}
+[hidden]{display:none!important}
+#status{min-height:48px;font-weight:600;white-space:pre-line}
+details{margin-top:24px}
+#tools{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+pre{font-size:12px;overflow:auto;background:#f6f6f6;padding:8px}
+</style>
+</head>
+<body>
+<input id="amount" aria-label="Số tiền" placeholder="0" autocomplete="off">
+<div id="pad" hidden></div>
+<button id="save">Lưu</button>
+<div id="status" role="status"></div>
+<details>
+<summary>Kết quả đo và cài đặt</summary>
+<div id="tools">
+<button id="mode"></button>
+<button id="copy">Chép kết quả</button>
+<button id="clear">Xóa kết quả</button>
+</div>
+<div id="ready"></div>
+<pre id="log"></pre>
+</details>
+<script>
+const $ = id => document.getElementById(id);
+const KEY = 'PROTOTYPE-do-5-giay', MODE = KEY + '-ban-phim';
+const read = () => JSON.parse(localStorage.getItem(KEY) || '[]');
+const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const mode = localStorage.getItem(MODE) || 'may';   // 'may' = bàn phím của máy, 'trang' = bàn phím vẽ trong trang
+let digits = '', run;
+
+// Mốc 0: lúc trình duyệt bắt đầu tải trang (mở mới) hoặc lúc trang hiện trở lại (quay lại).
+// Trang KHÔNG biết lúc ngón tay chạm biểu tượng; phần đó đo bằng quay màn hình.
+function begin(kind, t0) {
+  run = { kieu: kind, banPhim: mode, tuBieuTuong: standalone, coMang: navigator.onLine,
+          tuBoDem: !!(navigator.serviceWorker && navigator.serviceWorker.controller),
+          lanDau: standalone && !read().some(r => r.tuBieuTuong), t0, banPhimHien: null };
+  digits = ''; show(); document.body.className = ''; $('status').textContent = '';
+  requestAnimationFrame(() => requestAnimationFrame(() => { run.hienTrang = since(); }));
+  if (mode === 'may') $('amount').focus();
+}
+const since = () => Math.round(performance.now() - run.t0);
+const show = () => { $('amount').value = digits ? Number(digits).toLocaleString('vi-VN') : ''; };
+const touched = () => { if (run.chamDau == null) run.chamDau = since(); };
+const typed = () => { if (run.soDau == null) run.soDau = since(); };
+
+if (mode === 'may') {
+  $('amount').inputMode = 'numeric';
+  $('amount').addEventListener('input', e => { digits = e.target.value.replace(/\D/g, '').slice(0, 12); typed(); show(); });
+} else {
+  $('amount').readOnly = true; $('amount').inputMode = 'none'; $('pad').hidden = false;
+  for (const k of ['1','2','3','4','5','6','7','8','9','000','0','⌫']) {
+    const b = document.createElement('button'); b.textContent = k;
+    b.addEventListener('pointerdown', () => {
+      digits = k === '⌫' ? digits.slice(0, -1) : (digits + k).replace(/^0+/, '').slice(0, 12);
+      typed(); show();
+    });
+    $('pad').append(b);
+  }
+}
+addEventListener('pointerdown', touched, true);
+
+// Bàn phím của máy hiện ra thì vùng nhìn thấy thấp đi rõ rệt.
+const fullHeight = innerHeight;
+if (window.visualViewport) visualViewport.addEventListener('resize', () => {
+  if (run.banPhimHien == null && visualViewport.height < fullHeight - 150)
+    run.banPhimHien = { ms: since(), tuHien: run.chamDau == null };
+});
+
+const db = new Promise((ok, no) => {
+  const r = indexedDB.open('PROTOTYPE-xoa-duoc', 1);
+  r.onupgradeneeded = () => r.result.createObjectStore('khoanChi', { autoIncrement: true });
+  r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error);
+});
+$('save').onclick = async () => {
+  if (!digits) { $('status').textContent = 'Chưa có số tiền'; return; }
+  if (run.luuXong) { $('status').textContent = 'Lượt này đã đo. Thoát ra rồi mở lại từ biểu tượng.'; return; }
+  const bam = since();
+  try {
+    const d = await db;
+    await new Promise((ok, no) => {
+      const tx = d.transaction('khoanChi', 'readwrite', { durability: 'strict' });
+      tx.objectStore('khoanChi').add({ soTien: Number(digits), luc: Date.now() });
+      tx.oncomplete = ok; tx.onerror = tx.onabort = () => no(tx.error);
+    });
+  } catch (e) { $('status').textContent = 'LỖI LƯU: ' + e; return; }
+  run.bamLuu = bam; run.luuXong = since(); run.soTien = Number(digits); run.luc = new Date().toISOString();
+  const { t0, ...rec } = run;
+  localStorage.setItem(KEY, JSON.stringify([...read(), rec]));
+  document.body.className = 'saved';
+  $('status').textContent = `ĐÃ LƯU sau ${(run.luuXong / 1000).toFixed(2)} giây\n(chưa tính lúc hệ điều hành mở ứng dụng)`;
+  $('amount').blur(); render();
+};
+
+const report = () => JSON.stringify({ may: navigator.userAgent, ketQua: read() }, null, 1);
+const render = () => { $('log').textContent = report(); };
+$('mode').textContent = mode === 'may' ? 'Đang dùng: bàn phím của máy (chạm để đổi)' : 'Đang dùng: bàn phím trong trang (chạm để đổi)';
+$('mode').onclick = () => { localStorage.setItem(MODE, mode === 'may' ? 'trang' : 'may'); location.reload(); };
+$('copy').onclick = async () => {
+  try { await navigator.clipboard.writeText(report()); $('copy').textContent = 'Đã chép'; }
+  catch { $('copy').textContent = 'Không chép được, hãy chọn chữ bên dưới'; }
+};
+$('clear').onclick = () => { if (confirm('Xóa mọi kết quả đo?')) { localStorage.removeItem(KEY); render(); } };
+
+begin('mở mới', 0);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') begin('quay lại', performance.now());
+});
+render();
+if (navigator.serviceWorker) {
+  navigator.serviceWorker.register('sw.js');
+  navigator.serviceWorker.ready.then(() => { $('ready').textContent = 'Đã sẵn sàng mở khi mất mạng.'; });
+}
+</script>
+</body>
+</html>
