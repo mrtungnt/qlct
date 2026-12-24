@@ -197,7 +197,7 @@ addEventListener('click',e=>{
     case'panel':panel();$('panel').hidden=!$('panel').hidden;return;
     case'mang':mang=!mang;gui();panel();return ve();
     case'nghin':nghin=!nghin;moi();panel();return ve();
-    case'ds':sheet='ds';return ve();
+    case'ds':sheet='ds';$('toast').hidden=true;return ve();
     case'dong':sheet=null;return ve();
     case'huy':moi();return ve();
     case'chonthu':d.thu=true;return ve();
